@@ -1,3 +1,16 @@
+# Cập nhật lần 3
+
+- Danh sách lịch hẹn trong mỗi tab và chi nhánh hiển thị lịch đặt mới nhất trước.
+- Khách hàng có thể thêm hoặc xóa dịch vụ trên lịch thanh toán sau chưa tới giờ. Lịch có voucher được tính lại tiền giảm khi đáp ứng điều kiện voucher và còn đủ giờ trống cho dịch vụ mới.
+- Chức năng **Đổi 2 ca** hoán đổi loại ca và giờ làm của hai ô được chọn, giữ nhân viên, ngày và chi nhánh của từng ô.
+- Hộp thư và thông báo có trạng thái đã đọc. Chatbot hỗ trợ tra cứu lịch sử dịch vụ đã hoàn thành của nhân viên.
+
+## Kiểm thử và trạng thái VNPAY
+
+Đã kiểm thử thêm, xóa dịch vụ trên lịch thanh toán sau có voucher bằng Firebase Emulator. Đã kiểm tra thứ tự lịch theo thời điểm đặt, kể cả khi giờ hẹn trùng nhau.
+
+Đã quan sát một giao dịch Sandbox được xác nhận trong lịch hẹn. Trang trả về vẫn có thể hiển thị sai tiêu đề khi đang chờ IPN xác nhận.
+
 # Cập nhật lần 2
 
 ## Chức năng bổ sung
