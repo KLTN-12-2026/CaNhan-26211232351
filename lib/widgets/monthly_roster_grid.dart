@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-
 import '../models/monthly_roster.dart';
 import '../services/scheduling_service.dart';
 
@@ -106,31 +105,17 @@ class _MonthlyRosterGridState extends State<MonthlyRosterGrid> {
       builder: (context, size) {
         final nameWidth = size.maxWidth < 500 ? 132.0 : 190.0;
         const dayWidth = 68.0, rowHeight = 76.0, headerHeight = 50.0;
-        const ink = Color(0xff0b1623);
-        const gold = Color(0xffd9ad60);
-        const line = Color(0xffe2e6eb);
-        Widget header(
-          String label, {
-          bool weekend = false,
-          bool today = false,
-        }) => Container(
+        Widget header(String label, {bool weekend = false}) => Container(
           alignment: Alignment.center,
           height: headerHeight,
           decoration: BoxDecoration(
-            color: today
-                ? gold
-                : weekend
-                ? const Color(0xff253447)
-                : ink,
-            border: Border.all(color: Colors.white24, width: .5),
+            color: weekend ? const Color(0xffffeee6) : const Color(0xffe8edf5),
+            border: Border.all(color: const Color(0xffd4dbe5), width: .5),
           ),
           child: Text(
             label,
             textAlign: TextAlign.center,
-            style: TextStyle(
-              color: today ? ink : Colors.white,
-              fontWeight: FontWeight.w700,
-            ),
+            style: const TextStyle(fontWeight: FontWeight.w700),
           ),
         );
         return Row(
@@ -156,7 +141,10 @@ class _MonthlyRosterGridState extends State<MonthlyRosterGrid> {
                             color: i.isEven
                                 ? Colors.white
                                 : const Color(0xfff5f7fb),
-                            border: Border.all(color: line, width: .5),
+                            border: Border.all(
+                              color: const Color(0xffd4dbe5),
+                              width: .5,
+                            ),
                           ),
                           child: Tooltip(
                             message: person.name,
@@ -198,9 +186,6 @@ class _MonthlyRosterGridState extends State<MonthlyRosterGrid> {
                                 child: header(
                                   '${day.day.toString().padLeft(2, '0')}\n${rosterDayName(day.weekday)}',
                                   weekend: day.weekday >= 6,
-                                  today:
-                                      SchedulingService.dateKey(day) ==
-                                      widget.today,
                                 ),
                               ),
                           ],
@@ -243,7 +228,7 @@ class _MonthlyRosterGridState extends State<MonthlyRosterGrid> {
                                             height: rowHeight,
                                             child: Material(
                                               color: selected
-                                                  ? const Color(0xfffbf0dc)
+                                                  ? const Color(0xffdbeafe)
                                                   : (day.weekday >= 6
                                                         ? const Color(
                                                             0xfffff8f4,
@@ -281,9 +266,11 @@ class _MonthlyRosterGridState extends State<MonthlyRosterGrid> {
                                                     border: Border.all(
                                                       color: selected
                                                           ? const Color(
-                                                              0xffa56d24,
+                                                              0xff2563eb,
                                                             )
-                                                          : line,
+                                                          : const Color(
+                                                              0xffd4dbe5,
+                                                            ),
                                                       width: selected ? 2 : .5,
                                                     ),
                                                   ),

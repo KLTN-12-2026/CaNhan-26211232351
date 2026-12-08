@@ -65,17 +65,9 @@ class Reference {
   get() { return this.db.read(this); }
 }
 class Query {
-  constructor(db, path, filters = [], options = {}) { this.db = db; this.path = path; this.filters = filters; this.options = options; }
+  constructor(db, path, filters = []) { this.db = db; this.path = path; this.filters = filters; }
   doc(id = crypto.randomUUID().replaceAll('-', '')) { return this.db.doc(`${this.path}/${id}`); }
-  where(field, op, value) { return new Query(this.db, this.path, [...this.filters, [field, op, value]], this.options); }
-  select(...fields) {
-    if (!fields.length || fields.some(field => typeof field !== 'string' || !field)) throw new Error('Invalid projection');
-    return new Query(this.db, this.path, this.filters, { ...this.options, fields });
-  }
-  limit(count) {
-    if (!Number.isSafeInteger(count) || count <= 0) throw new Error('Invalid query limit');
-    return new Query(this.db, this.path, this.filters, { ...this.options, limit: count });
-  }
+  where(field, op, value) { return new Query(this.db, this.path, [...this.filters, [field, op, value]]); }
   get() { return this.db.query(this); }
 }
 const operators = { '==': 'EQUAL', '>=': 'GREATER_THAN_OR_EQUAL', '<': 'LESS_THAN', '<=': 'LESS_THAN_OR_EQUAL', '>': 'GREATER_THAN' };
@@ -127,10 +119,7 @@ export class RestFirestore {
       return { fieldFilter: { field: { fieldPath: fieldPath([field]) }, op: operators[op], value: encodeValue(value) } };
     });
     const result = await this.rpc(`${parts.length ? '/' + parts.join('/') : ''}:runQuery`, {
-      structuredQuery: { from: [{ collectionId }],
-        ...(query.options.limit ? { limit: query.options.limit } : {}),
-        ...(query.options.fields ? { select: { fields: query.options.fields.map(field => ({ fieldPath: fieldPath([field]) })) } } : {}),
-        ...(filters.length ? { where: filters.length === 1
+      structuredQuery: { from: [{ collectionId }], ...(filters.length ? { where: filters.length === 1
         ? filters[0] : { compositeFilter: { op: 'AND', filters } } } : {}) }, ...(transaction ? { transaction } : {}),
     });
     const docs = result.filter((row) => row.document).map(({ document }) => this.snapshot(
@@ -164,10 +153,10 @@ export class RestFirestore {
             source = this.collection(target.path).where('employeeId', '==', employee[2])
               .where('dateKey', '>=', dates[0]).where('dateKey', '<=', dates.at(-1));
           }
-          const key = JSON.stringify([source.path, source.filters, source.options]);
+          const key = JSON.stringify([source.path, source.filters]);
           if (!queryCache.has(key)) queryCache.set(key, this.query(source, transaction));
           const all = await queryCache.get(key);
-          const docs = source === target ? all.docs : all.docs.filter((doc) => target.filters.every(([field, op, value]) => compare(doc.data()[field], op, value)));
+          const docs = all.docs.filter((doc) => target.filters.every(([field, op, value]) => compare(doc.data()[field], op, value)));
           return { docs, empty: !docs.length, size: docs.length };
         },
         create: (ref, data) => { writing = true; writes.push(makeWrite(ref, data, 'create')); },

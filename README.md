@@ -1,32 +1,57 @@
-# Cập nhật lần 3
+# Men Hair Booking
 
-- Danh sách lịch hẹn trong mỗi tab và chi nhánh hiển thị lịch đặt mới nhất trước.
-- Khách hàng có thể thêm hoặc xóa dịch vụ trên lịch thanh toán sau chưa tới giờ. Lịch có voucher được tính lại tiền giảm khi đáp ứng điều kiện voucher và còn đủ giờ trống cho dịch vụ mới.
-- Chức năng **Đổi 2 ca** hoán đổi loại ca và giờ làm của hai ô được chọn, giữ nhân viên, ngày và chi nhánh của từng ô.
-- Hộp thư và thông báo có trạng thái đã đọc. Chatbot hỗ trợ tra cứu lịch sử dịch vụ đã hoàn thành của nhân viên.
+Ứng dụng Flutter đặt lịch dịch vụ tóc nam, xây dựng cho đồ án tốt nghiệp. Ứng dụng hỗ trợ giao diện điện thoại và web ngang, sử dụng Firebase Authentication/Firestore/Storage và tích hợp VNPAY Sandbox qua Cloudflare Worker.
 
-## Kiểm thử và trạng thái VNPAY
+## Chức năng chính
 
-Đã kiểm thử thêm, xóa dịch vụ trên lịch thanh toán sau có voucher bằng Firebase Emulator. Đã kiểm tra thứ tự lịch theo thời điểm đặt, kể cả khi giờ hẹn trùng nhau.
+### Khách hàng
 
-Đã quan sát một giao dịch Sandbox được xác nhận trong lịch hẹn. Trang trả về vẫn có thể hiển thị sai tiêu đề khi đang chờ IPN xác nhận.
+- Đăng ký, đăng nhập, quên mật khẩu và cập nhật hồ sơ.
+- Xem chi nhánh trên danh sách/bản đồ, dịch vụ, nhân viên và mẫu tóc.
+- Đặt lịch theo chi nhánh, dịch vụ, thợ và khung giờ; chống trùng lịch.
+- Chọn thanh toán sau hoặc thanh toán ngay bằng VNPAY Sandbox.
+- Sử dụng voucher khuyến mãi và voucher tích lũy.
+- Theo dõi lịch hẹn, thông báo, đánh giá và chat với admin.
 
-# Cập nhật lần 2
+### Quản trị viên
 
-## Chức năng bổ sung
+- Dashboard số lịch, doanh thu, thanh toán, tỷ lệ hủy và số lịch theo chi nhánh.
+- Quản lý lịch hẹn, dịch vụ, nhân viên, mẫu tóc, hotline và báo cáo.
+- Quản lý voucher, chính sách tích lũy, thông báo và tin nhắn hỗ trợ.
 
-- Đặt, hủy và theo dõi lịch hẹn; kiểm tra ca làm và chống trùng giờ.
-- Quản lý lịch hẹn, dịch vụ, nhân viên, mẫu tóc, voucher, thông báo và tin nhắn hỗ trợ.
-- Tạo tài khoản nhân viên theo chi nhánh; phân ca, xếp nghỉ và đổi ca.
-- Nhân viên xem lịch được giao, đổi mật khẩu, bắt đầu phục vụ sớm và hoàn thành dịch vụ.
-- Tự ghi nhận thanh toán tại quầy khi xác nhận hoàn thành và cập nhật thống kê.
-- Lọc lịch và thống kê theo hôm nay, 7 ngày, 30 ngày, ngày tùy chọn hoặc khoảng ngày.
-- Tính điểm và số lượt đánh giá từ đánh giá thật của khách hàng.
-- Hiển thị chi nhánh trên bản đồ và mở Google Maps để chỉ đường.
-- Chatbot AI tư vấn dịch vụ, nhân viên phù hợp và giờ trống từ dữ liệu Firebase.
+## Công nghệ
 
-## Lỗi VNPAY Sandbox
+- Flutter/Dart, Material 3
+- Firebase Authentication
+- Cloud Firestore và Firebase Storage
+- Cloudflare Workers
+- VNPAY Sandbox
 
-Đã tích hợp VNPAY Sandbox và đối chiếu TmnCode đúng mã được cấp. Hiện cổng thanh toán
-báo **lỗi 71: “Website này chưa được phê duyệt”**, đang chờ VNPAY hỗ trợ kiểm tra.
-Chưa xác nhận thanh toán Sandbox thành công trở lại; luồng thanh toán tại salon vẫn hoạt động.
+## Chạy dự án
+
+```powershell
+flutter pub get
+flutter analyze
+flutter test
+flutter run -d chrome
+```
+
+## Triển khai cấu hình Firebase
+
+```powershell
+firebase deploy --project men-hair-booking --only firestore:rules,storage
+```
+
+Worker VNPAY:
+
+```powershell
+cd cloudflare_worker
+npm test
+npx wrangler deploy
+```
+
+Không đưa Terminal ID, Secret Key hoặc Firebase service account vào Git. Thiết lập các giá trị bí mật bằng `wrangler secret` theo [VNPAY_SETUP.md](VNPAY_SETUP.md).
+
+Firestore là cơ sở dữ liệu NoSQL dạng document. Danh sách collection, quan hệ logic và luồng nghiệp vụ được mô tả trong [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+
+> Thanh toán trong đồ án sử dụng môi trường VNPAY Sandbox, không phát sinh giao dịch tiền thật.

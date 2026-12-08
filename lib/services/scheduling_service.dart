@@ -87,7 +87,6 @@ class SchedulingService {
       'saveShifts',
       'cancelShift',
       'swapShifts',
-      'swapShiftHours',
       'createBooking',
       'updateBookingServices',
       'changeBookingStatus',
